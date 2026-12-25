@@ -1,8 +1,8 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
-import { formatPrix } from "./outils.ts";
+import { estTri, formatPrix, trierProduits } from "./outils.ts";
 import { ajouterAuPanier, changerQuantite, nombreArticles, quantiteDans, retirerDuPanier, totalPanier } from "./panier.ts";
-import type { LignePanier, Produit } from "./types.ts";
+import type { LignePanier, Produit, Tri } from "./types.ts";
 
 // 1. Récupérer les éléments de la page. querySelector peut renvoyer null : on vérifie une fois pour toutes.
 function trouver<T extends HTMLElement>(selecteur: string): T {
@@ -23,8 +23,11 @@ const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 const messageVide = trouver<HTMLParagraphElement>("#panier-vide");
 const boutonVider = trouver<HTMLButtonElement>("#vider");
 
+const choixTri = trouver<HTMLSelectElement>("#tri");
+
 // 2. L'état de l'application : le contenu du panier
 let panier: LignePanier[] = [];
+let tri: Tri = "aucun";
 
 // 3. Le catalogue
 function creerCarte(produit: Produit): HTMLElement {
@@ -67,11 +70,12 @@ function creerCarte(produit: Produit): HTMLElement {
 function produitsAffiches(): Produit[] {
   const texte = champRecherche.value.trim().toLowerCase();
   const categorie = filtreCategorie.value;
-  return catalogue.filter((p) => {
+  const filtres = catalogue.filter((p) => {
     const bonneCategorie = categorie === "toutes" || p.categorie === categorie;
     const bonNom = p.nom.toLowerCase().includes(texte);
     return bonneCategorie && bonNom;
   });
+  return trierProduits(filtres, tri);
 }
 
 function afficherCatalogue(): void {
@@ -126,5 +130,11 @@ boutonVider.addEventListener("click", () => {
 // 5. Les filtres : on réaffiche le catalogue à chaque saisie ou changement de catégorie
 champRecherche.addEventListener("input", afficherCatalogue);
 filtreCategorie.addEventListener("change", afficherCatalogue);
+choixTri.addEventListener("change", () => {
+  if (estTri(choixTri.value)) {
+    tri = choixTri.value;
+    afficherCatalogue();
+  }
+});
 
 afficherPanier();
