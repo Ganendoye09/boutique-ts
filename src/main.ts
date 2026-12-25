@@ -1,6 +1,6 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
-import { estTri, formatPrix, trierProduits } from "./outils.ts";
+import { estTri, formatPrix, panierVersTexte, texteVersPanier, trierProduits } from "./outils.ts";
 import { ajouterAuPanier, changerQuantite, codeValide, nombreArticles, quantiteDans, resumeCommande, retirerDuPanier } from "./panier.ts";
 import type { LignePanier, Produit, Tri } from "./types.ts";
 
@@ -33,7 +33,8 @@ const zoneRemise = trouver<HTMLSpanElement>("#remise");
 const zoneLivraison = trouver<HTMLSpanElement>("#livraison");
 
 // 2. L'état de l'application : le contenu du panier
-let panier: LignePanier[] = [];
+const CLE_PANIER = "boutique-panier";
+let panier: LignePanier[] = texteVersPanier(localStorage.getItem(CLE_PANIER), catalogue);
 let tri: Tri = "aucun";
 let codePromo = "";
 
@@ -120,6 +121,7 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 }
 
 function afficherPanier(): void {
+  localStorage.setItem(CLE_PANIER, panierVersTexte(panier));
   afficherCatalogue(); // le stock des cartes dépend du panier
   listePanier.replaceChildren(...panier.map(creerLignePanier));
   const resume = resumeCommande(panier, codePromo);
