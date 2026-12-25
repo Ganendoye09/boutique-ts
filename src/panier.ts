@@ -2,7 +2,14 @@ import type { LignePanier, Produit } from "./types.ts";
 
 // Ces fonctions ne modifient jamais le tableau reçu : elles en renvoient un nouveau.
 
+export function quantiteDans(panier: LignePanier[], idProduit: number): number {
+  return panier.find((ligne) => ligne.produit.id === idProduit)?.quantite ?? 0;
+}
+
 export function ajouterAuPanier(panier: LignePanier[], produit: Produit): LignePanier[] {
+  if (quantiteDans(panier, produit.id) >= produit.stock) {
+    return panier;
+  }
   const existe = panier.some((ligne) => ligne.produit.id === produit.id);
   if (!existe) {
     return [...panier, { produit, quantite: 1 }];
