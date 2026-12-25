@@ -1,7 +1,7 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
-import { ajouterAuPanier, nombreArticles, quantiteDans, retirerDuPanier, totalPanier } from "./panier.ts";
+import { ajouterAuPanier, changerQuantite, nombreArticles, quantiteDans, retirerDuPanier, totalPanier } from "./panier.ts";
 import type { LignePanier, Produit } from "./types.ts";
 
 // 1. Récupérer les éléments de la page. querySelector peut renvoyer null : on vérifie une fois pour toutes.
@@ -84,19 +84,26 @@ function afficherCatalogue(): void {
 }
 
 // 4. Le panier
-function creerLignePanier(ligne: LignePanier): HTMLLIElement {
-  const li = document.createElement("li");
-  li.textContent = `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)} `;
-
-  const retirer = document.createElement("button");
-  retirer.type = "button";
-  retirer.textContent = "Retirer";
-  retirer.addEventListener("click", () => {
-    panier = retirerDuPanier(panier, ligne.produit.id);
+function creerBouton(texte: string, action: () => void): HTMLButtonElement {
+  const bouton = document.createElement("button");
+  bouton.type = "button";
+  bouton.textContent = texte;
+  bouton.addEventListener("click", () => {
+    action();
     afficherPanier();
   });
+  return bouton;
+}
 
-  li.append(retirer);
+function creerLignePanier(ligne: LignePanier): HTMLLIElement {
+  const { produit, quantite } = ligne;
+  const moins = creerBouton("-", () => (panier = changerQuantite(panier, produit.id, -1)));
+  const plus = creerBouton("+", () => (panier = changerQuantite(panier, produit.id, 1)));
+  plus.disabled = quantite >= produit.stock;
+  const retirer = creerBouton("Retirer", () => (panier = retirerDuPanier(panier, produit.id)));
+
+  const li = document.createElement("li");
+  li.append(moins, ` ${quantite} `, plus, ` ${produit.nom} : ${formatPrix(produit.prix * quantite)} `, retirer);
   return li;
 }
 
